@@ -6,7 +6,7 @@ OwnCam is two small programs: an Android app that streams the phone's camera, an
 
 ![OwnCam control panel](docs/control-panel.png)
 
-*The screenshots use a generated test picture, not a real camera feed.*
+*Test picture: [Grace Hopper](https://en.wikipedia.org/wiki/Grace_Hopper), official US Navy portrait (public domain). It does not imply any endorsement.*
 
 ## Features
 
