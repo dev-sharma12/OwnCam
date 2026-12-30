@@ -8,6 +8,16 @@ OwnCam is two small programs: an Android app that streams the phone's camera, an
 
 *Test picture: the author, trying VR.*
 
+## Why I made this
+
+I wanted to record guitar and song covers with good sound and a good picture at the same time.
+
+My guitar goes through a Steinberg audio interface into FL Studio. FL Studio uses an ASIO driver, which keeps the delay low enough to play through. The catch is that ASIO normally skips the Windows mixer, so OBS records silence from FL Studio. I also wanted to use my phone as the camera.
+
+OwnCam solves the picture: the phone becomes the OBS camera. A plugin on the FL Studio master and a virtual cable solve the sound. The same cable also feeds OwnCam, so the video effects can react to what I play.
+
+The full setup is in [Record covers with FL Studio](#record-covers-with-fl-studio).
+
 ## Features
 
 - **1080p H.264 stream** using the phone's hardware encoder, with GPU decoding on the PC and a CPU fallback
@@ -77,9 +87,56 @@ Run `python owncam.py --help` for resolution, bitrate, frame rate and decoder op
 
 **In the effects list:** click a name to turn it on, `♪` to make it follow the audio, `~` to let its strength drift.
 
-### React to your music
+## Record covers with FL Studio
 
-Choose an input under **Audio reactivity**. To use the sound from a music program, send its output through a virtual cable such as [VB-CABLE](https://vb-audio.com/Cable/). OwnCam selects `CABLE Output` by itself when it is installed.
+This is how I record my own covers. OwnCam also works without any of it.
+
+```
+Guitar -> audio interface -> FL Studio (ASIO) -> your headphones
+                                |
+                                +-> Voxengo Recorder on the master (MME)
+                                      -> VB-CABLE -> OBS      (recorded sound)
+                                                  -> OwnCam   (reactive effects)
+
+Phone camera -> OwnCam -> OBS Virtual Camera -> OBS           (recorded picture)
+```
+
+**You also need**
+
+- An audio interface with an ASIO driver. Mine is a Steinberg UR12
+- [VB-CABLE](https://vb-audio.com/Cable/), a virtual audio cable
+- [Voxengo Recorder](https://www.voxengo.com/product/recorder/), a plugin that can send a copy of the sound to a normal Windows (MME) device
+
+**1. FL Studio**
+
+1. In the audio settings, choose your interface's ASIO driver. Play and listen as usual.
+2. Put **Voxengo Recorder** in the last effect slot of the **Master** track, so it gets the finished mix.
+3. Set its output to **MME** and choose the VB-CABLE playback device. It is usually called `CABLE Input`, but Windows may show it as `Speakers (VB-Audio Virtual Cable)`.
+
+You still hear FL Studio through ASIO. The cable only carries a copy.
+
+**2. OBS**
+
+1. Add **Audio Input Capture** and choose `CABLE Output`. This is the FL Studio sound.
+2. Mute **Desktop Audio**, and **Mic/Aux** if you do not need it, so no other sound gets into the recording.
+3. Add **Video Capture Device** and choose **OBS Virtual Camera**. This is the phone.
+
+**3. OwnCam**
+
+Under **Audio reactivity**, choose `CABLE Output`. OwnCam selects it by itself when VB-CABLE is installed. OBS and OwnCam can listen to the cable at the same time.
+
+**4. Line up sound and picture**
+
+The sound and the video take different paths, so one can arrive slightly late. Record a short clip of yourself hitting a muted string, compare the hit with the picture, and correct the difference with **Sync Offset** in OBS under **Advanced Audio Properties**. Check it again if you change the buffer size or switch between Wi-Fi and USB.
+
+**If something is wrong**
+
+| Problem | Try this |
+|---|---|
+| No sound in OBS | Check that Recorder is on the master, set to MME, and sending to the cable. The OBS source must be `CABLE Output` |
+| Clicks or pops | Raise the buffer size in Voxengo Recorder, then line up the sound again |
+| Wrong pitch, or sound that drifts | Use the same sample rate in FL Studio, OBS and both VB-CABLE devices |
+| Doubled or echoing sound | Mute Desktop Audio and Mic/Aux in OBS |
 
 ## Security: read this first
 
