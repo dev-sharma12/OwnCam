@@ -1,0 +1,6 @@
+av>=14.0
+opencv-python
+numpy
+pyvirtualcam
+pillow
+sounddevice

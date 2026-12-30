@@ -1,0 +1,16 @@
+# Signing keys - never commit these
+*.keystore
+*.jks
+
+# Build output
+android/build/
+*.apk
+*.idsig
+__pycache__/
+*.pyc
+.venv/
+
+# Local tools (download these yourself, see README)
+platform-tools/
+android-sdk/
+jdk/
